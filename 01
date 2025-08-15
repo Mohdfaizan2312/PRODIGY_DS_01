@@ -1,0 +1,40 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Replace with path to your downloaded CSV file
+# (or use direct URL if supported)
+csv_path = 'API_SP.POP.TOTL_DS2_en_csv_v2_38144.csv'
+
+# Read CSV—skip header rows until the data block (commonly starting from row 4)
+df = pd.read_csv(csv_path, skiprows=4)
+
+# Drop columns that aren't years (to focus on data columns)
+# Typically, the first 4 columns are: 'Country Name', 'Country Code', 'Indicator Name', 'Indicator Code'
+value_cols = df.columns[4:]
+df_data = df[['Country Name'] + list(value_cols)].copy()
+
+# Option 1: **Continuous Distribution** — Latest available year across countries
+latest_year = value_cols.max()  # picks the most recent year (e.g., "2023")
+populations = df_data[latest_year].dropna()
+
+plt.figure(figsize=(10, 6))
+plt.hist(populations / 1e6, bins=30, color='skyblue', edgecolor='black')
+plt.xlabel('Population (Millions)')
+plt.ylabel('Number of Countries')
+plt.title(f'Distribution of Total Population across Countries — {latest_year}')
+plt.grid(axis='y', alpha=0.75)
+plt.show()
+
+# Option 2: **Categorical Distribution** — Example: count countries by population size category
+bins = [0, 10e6, 50e6, 200e6, 1e9]
+labels = ['<10M', '10–50M', '50–200M', '>200M']
+categories = pd.cut(df_data[latest_year], bins=bins, labels=labels)
+counts = categories.value_counts().sort_index()
+
+plt.figure(figsize=(8, 5))
+counts.plot(kind='bar', color='orchid', edgecolor='black')
+plt.xlabel('Population Category')
+plt.ylabel('Number of Countries')
+plt.title(f'Number of Countries by Population Category — {latest_year}')
+plt.xticks(rotation=0)
+plt.show()
